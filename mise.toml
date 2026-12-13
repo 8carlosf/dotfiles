@@ -1,0 +1,8 @@
+# Shared settings. Pick a layer with -E (remember it per machine with --save-env):
+#   mise -E minimal bootstrap            bash + plugin-free vim (servers)
+#   mise -E terminal bootstrap           zsh, full vim, git, CLI packages (NixOS)
+#   mise -E terminal,desktop bootstrap   + apps, App Store, ghostty, macOS settings (macOS, Arch)
+[settings]
+dotfiles.root = "~/dotfiles"
+# unprefixed packages: pacman on Arch, brew on macOS, nix on NixOS
+system_packages.prefer = ["pacman", "brew", "nix"]

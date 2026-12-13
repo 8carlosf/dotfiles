@@ -1,8 +1,5 @@
 
-mpd/.config/mpd/log
-ncmpcpp/.ncmpcpp/error.log
 mpv/.config/mpv/watch_later/
-gtk/.config/gtk-3.0/bookmarks
 vim/.vim/plugged/
 
 # Created by https://www.toptal.com/developers/gitignore/api/macos,vim

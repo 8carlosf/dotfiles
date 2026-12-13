@@ -1,0 +1,32 @@
+# Global CLI tools, same on macOS and Linux (system packages and apps are in ~/dotfiles/mise.toml)
+[tools]
+bitwarden = "latest" # bw CLI
+age = "latest"
+awscli = "latest"
+bat = "latest"
+checkov = "latest"
+cloc = "latest"
+devspace = "latest"
+"github:Wilfred/difftastic" = "latest"  # aqua registry misses the versioned asset names
+fd = "latest"
+gcloud = "latest"
+gemini-cli = "latest"
+gh = "latest"
+go = "latest"
+hasura-cli = "latest"
+infracost = "latest"
+jq = "latest"
+node = "lts" # for gemini-cli (npm)
+ollama = "latest"
+opencode = "latest"
+pre-commit = "latest"
+rust = "latest"
+sd = "latest"
+terraform-docs = "latest"
+terrascan = "latest"
+tflint = "latest"
+tfsec = "latest"
+tfupdate = "latest"
+uv = "latest"
+yarn = "latest"
+yq = "latest"

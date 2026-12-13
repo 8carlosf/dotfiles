@@ -1,0 +1,143 @@
+# Desktop layer for macOS and Arch, on top of the terminal one: `mise -E terminal,desktop bootstrap`
+# CLI tools that mise installs itself are in mise/.config/mise/config.toml.
+# Managers that aren't on the machine are skipped (pacman/aur on macOS, brew/mas on Arch).
+
+[dotfiles]
+"~/.config/ghostty" = "ghostty/.config/ghostty"
+"~/.config/mpv" = "mpv/.config/mpv"
+"~/.config/mise/config.toml" = "mise/.config/mise/config.toml"
+
+# Root-owned files, written with sudo
+[bootstrap.files."/etc/pacman.conf"]
+source = "pacman/etc/pacman.conf"
+owner = "root"
+group = "root"
+mode = "0644"
+os = "linux"
+phase = "pre-packages" # multilib must be on before steam installs
+
+[bootstrap.packages]
+# --- CLI, both systems: one line each (brew on macOS, pacman on Arch) ---
+atool = "latest"
+cmake = "latest"
+docutils = { names = { pacman = "python-docutils" } }
+graphviz = "latest"
+lld = "latest"
+mpv = "latest"
+nmap = "latest"
+openssh = "latest"
+podman = "latest"
+puzzles = "latest" # Simon Tatham's puzzles (was the puzzles-app cask)
+postgresql = { names = { brew = "postgresql@14" } }
+qrencode = "latest"
+redis = { names = { pacman = "valkey" } } # Arch replaced redis with valkey
+ruby = "latest"
+speedtest-cli = "latest"
+texinfo = "latest"
+texlive = { names = { pacman = "texlive-basic" } }
+
+# --- CLI, one system only ---
+"brew:coreutils" = "latest" # GNU tools, already there on Linux
+"brew:gnu-sed" = "latest"
+"brew:mas" = "latest"
+
+# --- Apps, both systems: casks and AUR are never picked for unprefixed
+# keys, so each app is a macOS + Arch pair ---
+"brew-cask:font-meslo-for-powerlevel10k" = "latest"
+"aur:ttf-meslo-nerd-font-powerlevel10k" = "latest"
+"brew-cask:ghostty" = "latest"
+"pacman:ghostty" = "latest"
+"brew-cask:android-platform-tools" = "latest"
+"pacman:android-tools" = "latest"
+"brew-cask:anydesk" = "latest"
+"aur:anydesk-bin" = "latest"
+"brew-cask:antigravity" = "latest"
+"aur:antigravity" = "latest"
+"brew-cask:freecad" = "latest"
+"pacman:freecad" = "latest"
+"brew-cask:gimp" = "latest"
+"pacman:gimp" = "latest"
+"brew-cask:google-chrome" = "latest"
+"aur:google-chrome" = "latest"
+"brew-cask:jellyfin-media-player" = "latest"
+"aur:jellyfin-media-player" = "latest"
+"brew-cask:libreoffice" = "latest"
+"pacman:libreoffice-fresh" = "latest"
+"brew-cask:opencloud" = "latest"
+"pacman:opencloud-desktop" = "latest"
+"brew-cask:opencode-desktop" = "latest"
+"aur:opencode-desktop-bin" = "latest"
+"brew-cask:openscad" = "latest"
+"pacman:openscad" = "latest"
+"brew-cask:pgadmin4" = "latest"
+"aur:pgadmin4-desktop" = "latest"
+"brew-cask:plex" = "latest"
+"aur:plex-desktop" = "latest"
+"brew-cask:podman-desktop" = "latest"
+"pacman:podman-desktop" = "latest"
+"brew-cask:signal" = "latest"
+"pacman:signal-desktop" = "latest"
+"brew-cask:steam" = "latest"
+"pacman:steam" = "latest" # needs [multilib] enabled
+"brew-cask:sublime-merge" = "latest"
+"aur:sublime-merge" = "latest"
+"brew-cask:surfshark" = "latest"
+"aur:surfshark-client" = "latest"
+"brew-cask:vscodium" = "latest"
+"aur:vscodium-bin" = "latest"
+"brew-cask:zoom" = "latest"
+"aur:zoom" = "latest"
+# same job, different app
+"brew-cask:logi-options-plus" = "latest"
+"pacman:solaar" = "latest"
+"brew-cask:openvpn-connect" = "latest"
+"pacman:openvpn" = "latest"
+"brew-cask:utm" = "latest"
+"pacman:qemu-desktop" = "latest"
+"pacman:virt-manager" = "latest"
+
+# --- Apps, macOS only ---
+"brew-cask:alfred" = "latest"
+"brew-cask:claude" = "latest"
+"brew-cask:forklift" = "latest"
+"brew-cask:hiddenbar" = "latest"
+"brew-cask:macvim-app" = "latest"
+"brew-cask:monitorcontrol" = "latest"
+"brew-cask:orion" = "latest"
+"brew-cask:playcover-community" = "latest"
+"brew-cask:rectangle" = "latest"
+"brew-cask:whatsapp" = "latest"
+"brew-cask:whisky" = "latest"
+"brew-cask:windsurf" = "latest"
+
+# --- Mac App Store (mas:<app id>), with Linux equivalents where they exist ---
+"mas:1352778147" = "latest" # Bitwarden
+"pacman:bitwarden" = "latest"
+"mas:1451685025" = "latest" # WireGuard
+"pacman:wireguard-tools" = "latest"
+"mas:1497506650" = "latest" # Yubico Authenticator
+"aur:yubico-authenticator-bin" = "latest"
+"mas:937984704" = "latest" # Amphetamine
+"mas:682658836" = "latest" # GarageBand
+"mas:408981434" = "latest" # iMovie
+"mas:1136220934" = "latest" # Infuse
+"mas:409183694" = "latest" # Keynote
+"mas:302584613" = "latest" # Kindle
+"mas:409203825" = "latest" # Numbers
+"mas:409201541" = "latest" # Pages
+"mas:1529448980" = "latest" # Reeder
+
+[bootstrap.settings.macos.defaults]
+# Ctrl+Cmd drag moves a window from anywhere (log out and back in to apply)
+NSGlobalDomain = { NSWindowShouldDragOnGesture = true }
+
+[bootstrap.user]
+login_shell = "zsh"
+
+[bootstrap.hooks]
+# mpvc.app wrapper, macOS only
+post-dotfiles = "[ \"$(uname)\" = Darwin ] && cp -R apps/Applications/mpvc.app ~/Applications/ || true"
+
+[tasks.bootstrap]
+description = "Run last by `mise bootstrap`: uv-managed default python/python3 in ~/.local/bin"
+run = "uv python install --default"

@@ -6,63 +6,57 @@
 └──────────────────────┘
 ```
 
-## Structure
+Dotfiles for macOS, Arch (GNOME) and NixOS, set up with [mise bootstrap](https://mise.jdx.dev/bootstrap.html):
 
-You should keep this repo in the root of your home directory `~/dotfiles`.
+Three layers, picked with `-E`:
 
-Each folder, for example `xorg/` represents a group of related configs (I like to sort them by app, but you can group them by computer, distro, etc).
+| Layer | Command | What | For |
+|---|---|---|---|
+| [minimal](mise.minimal.toml) | `mise -E minimal bootstrap` | bash, plugin-free vim ([vim-minimal](vim-minimal/.vimrc)); installs nothing | servers |
+| [terminal](mise.terminal.toml) | `mise -E terminal bootstrap` | zsh, full vim, git, bash, CLI packages | NixOS |
+| [desktop](mise.desktop.toml) | `mise -E terminal,desktop bootstrap` | + apps, App Store, ghostty, mpv, `/etc/pacman.conf`, macOS settings, global CLI tools | macOS, Arch |
 
-Inside the group files should keep the original directory tree and filenames.
+[mise.toml](mise.toml) only holds shared settings. Moving a machine up a layer (minimal → terminal) swaps `~/.vimrc` to the full one.
 
-You will need [GNU Stow](http://www.gnu.org/software/stow/) to manage your configs (Archlinux: `community/stow`).
+## Setup
 
-## Importing new configs
+1. Package manager:
+   - macOS: [Homebrew](https://brew.sh)
+   - Arch: `yay`, for AUR packages
+   - NixOS: enable flakes (`nix.settings.experimental-features = [ "nix-command" "flakes" ];`)
+2. mise and the repo (on NixOS, install mise from nixpkgs instead of the script):
 
-If there is no group for the new config, you should create a new folder.
+   ```bash
+   curl https://mise.run | sh
+   git clone --recursive https://github.com/8carlosf/dotfiles ~/dotfiles
+   cd ~/dotfiles && ~/.local/bin/mise trust
+   ```
 
-Paste the config in is folder.
+3. Preview, then apply, saving the layer so later runs are just `mise bootstrap`:
 
-Examples: 
+   ```bash
+   mise -E terminal,desktop bootstrap plan
+   mise -E terminal,desktop bootstrap --save-env
+   ```
+
+   The saved layer lives in `~/.config/mise/miserc.local.toml`, per machine. Existing files at a dotfile target make it stop: move them away, or pass `--force-dotfiles` to replace them (no backup is kept).
+
+4. NixOS: mise doesn't change the login shell there. Set it in `configuration.nix`:
+   `programs.zsh.enable = true;` and `users.users.<you>.shell = pkgs.zsh;`
+5. Optional, macOS defaults: `bash scripts/.macos`
+
+## Servers without mise
+
+Same as the minimal layer:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/8carlosf/dotfiles/master/bash/.bashrc -o ~/.bashrc
+curl -fsSL https://raw.githubusercontent.com/8carlosf/dotfiles/master/vim-minimal/.vimrc -o ~/.vimrc
 ```
-[~/dotfiles]$ cp -r --parents /etc/pacman.conf pacman/
 
-[~]$ cp -r --parents .config/ncmpcpp/ dotfiles/ncmpcpp/
-```
+## Day to day
 
-If you don't know the meaning of the above command check `man cp`.
-
-## Managing
-
-I recommend using Stow to farm the symlinks (read `man stow`).
-
-By default the `stow` command will create symlinks for files in the parent directory of where you execute the command. So, assuming this repo is located at `~/dotfiles` and all the following commands are executed in that directory (otherwise you should checkout the flags `-d` and `-t` using `man stow`).
-
-Suppose you want to install **vim** and **bash**, you simply do:
-
-`stow -v vim bash`
-
-and this will create all symlinks, otherwise stow will tell you why it couldn't create them (normally you have to delete some files that are in the place were the symlinks should go).
-
-
-To install a config that doesn't reside in the `~`, for example the **pacman** config, you do:
-
-`stow -vt / pacman`
-
-Or if you want to install a config in `/root`, you do:
-
-`stow -vt /root vim`
-
-If you want to switch configs (for examples, if you have 2 vim configs, named **vim-min**, and **vim**):
-
-`stow -vD vim-min`
-
-`stow -v vim`
-
-To finish, if you added a file to group and want to upgrade the symlinks without manually removing the instalation with `-D` and then installing again, you can use:
-
-`stow -vR vim`
-
-
-
-Please report any issues and suggestions. Thank you
-
+- `mise bootstrap dotfiles status`: what is linked
+- New config: put it under `<app>/` keeping its path from `~`, and add a line to `[dotfiles]`
+- Global CLI tools (uv, difftastic, …) are in [mise/.config/mise/config.toml](mise/.config/mise/config.toml)
+- The wallpaper used everywhere is in [wallpaper/](wallpaper/)
