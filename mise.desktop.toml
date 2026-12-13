@@ -28,9 +28,9 @@ nmap = "latest"
 openssh = "latest"
 podman = "latest"
 puzzles = "latest" # Simon Tatham's puzzles (was the puzzles-app cask)
-postgresql = { names = { brew = "postgresql@14" } }
+# postgresql = { names = { brew = "postgresql@14" } }
 qrencode = "latest"
-redis = { names = { pacman = "valkey" } } # Arch replaced redis with valkey
+# redis = { names = { pacman = "valkey" } } # Arch replaced redis with valkey
 ruby = "latest"
 speedtest-cli = "latest"
 texinfo = "latest"
