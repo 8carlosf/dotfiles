@@ -8,14 +8,18 @@ antigen use oh-my-zsh
 # https://github.com/ohmyzsh/ohmyzsh/tree/master/plugins
 antigen bundles <<EOBUNDLES
     git
-    ag
+    gh
+    gitignore
     common-aliases
+    sudo
+    mise
 
     python
     pip
-    pyenv
-    virtualenv
+    uv
+    pre-commit
 
+    podman
     docker
     kubectl
     ssh-agent
