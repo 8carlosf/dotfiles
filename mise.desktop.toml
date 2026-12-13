@@ -69,10 +69,6 @@ texlive = { names = { pacman = "texlive-basic" } }
 "aur:opencode-desktop-bin" = "latest"
 "brew-cask:openscad" = "latest"
 "pacman:openscad" = "latest"
-"brew-cask:pgadmin4" = "latest"
-"aur:pgadmin4-desktop" = "latest"
-"brew-cask:plex" = "latest"
-"aur:plex-desktop" = "latest"
 "brew-cask:podman-desktop" = "latest"
 "pacman:podman-desktop" = "latest"
 "brew-cask:signal" = "latest"
@@ -103,8 +99,6 @@ texlive = { names = { pacman = "texlive-basic" } }
 "brew-cask:hiddenbar" = "latest"
 "brew-cask:macvim-app" = "latest"
 "brew-cask:monitorcontrol" = "latest"
-"brew-cask:orion" = "latest"
-"brew-cask:playcover-community" = "latest"
 "brew-cask:rectangle" = "latest"
 "brew-cask:whatsapp" = "latest"
 "brew-cask:whisky" = "latest"
@@ -118,14 +112,6 @@ texlive = { names = { pacman = "texlive-basic" } }
 "mas:1497506650" = "latest" # Yubico Authenticator
 "aur:yubico-authenticator-bin" = "latest"
 "mas:937984704" = "latest" # Amphetamine
-"mas:682658836" = "latest" # GarageBand
-"mas:408981434" = "latest" # iMovie
-"mas:1136220934" = "latest" # Infuse
-"mas:409183694" = "latest" # Keynote
-"mas:302584613" = "latest" # Kindle
-"mas:409203825" = "latest" # Numbers
-"mas:409201541" = "latest" # Pages
-"mas:1529448980" = "latest" # Reeder
 
 [bootstrap.settings.macos.defaults]
 # Ctrl+Cmd drag moves a window from anywhere (log out and back in to apply)
