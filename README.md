@@ -62,14 +62,16 @@ Everything is `"latest"`, so updating means upgrading what's installed. One comm
 mise run update
 ```
 
-On Arch that first runs `yay -Syu` (or `sudo pacman -Syu` without yay): Arch only supports upgrading the whole system at once. Then `mise bootstrap --self-update --upgrade` updates mise itself, the declared packages (brew formulae, casks, App Store apps, nix) and the global CLI tools. Or one part at a time:
+It runs these steps in order; run one on its own to update just that part:
 
-| What | Command |
+| Step | Command |
 |---|---|
-| mise | `mise self-update` |
-| CLI tools ([global config](mise/.config/mise/config.toml)) | `mise upgrade` |
-| Packages and apps | `mise bootstrap packages upgrade` (add `--dry-run` to preview) |
-| Arch system | `yay -Syu` |
+| Arch system, incl. AUR (Arch only: it can't upgrade some packages alone) | `yay -Syu` |
+| mise itself | `mise self-update` |
+| Declared packages: brew formulae, casks, App Store apps, nix | `mise bootstrap packages upgrade` (add `--dry-run` to preview) |
+| Global CLI tools ([global config](mise/.config/mise/config.toml)) | `mise upgrade` |
+
+The last three are what `mise bootstrap --self-update --upgrade` does in one go.
 
 Notes:
 
