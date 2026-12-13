@@ -63,7 +63,7 @@ Everything is `"latest"`, so updating means upgrading what's installed. One comm
 mise run update
 ```
 
-It runs these steps in order; run one on its own to update just that part:
+`mise run update --dry-run` (or `-n`) lists what would be updated without changing anything; on Arch that needs `checkupdates` from `pacman-contrib`. The task runs these steps in order; run one on its own to update just that part:
 
 | Step | Command |
 |---|---|
@@ -81,7 +81,7 @@ Notes:
 
 ## Day to day
 
-- `mise run sync`: apply the saved layer, then remove what you took out of the config. It lists what it would remove and asks first, and never removes a package something else still needs. To uninstall something, comment its line out (or delete it):
+- `mise run sync`: apply the saved layer, then remove what you took out of the config. It lists what it would remove and asks first (`--dry-run` / `-n` only lists), and never removes a package something else still needs. To uninstall something, comment its line out (or delete it):
   - macOS: brew formulae no longer declared, and casks mise installed itself
   - Arch: packages whose `pacman:`, `aur:` or unprefixed line is commented out (unprefixed lines use their `names.pacman` name)
   - NixOS: nothing; `nixos-rebuild` manages system packages

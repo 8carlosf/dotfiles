@@ -9,13 +9,15 @@ system_packages.prefer = ["pacman", "brew", "nix"]
 
 [tasks.sync]
 description = "Apply the saved layer, then remove packages whose lines were removed or commented out (lists them and asks first)"
+usage = 'flag "-n --dry-run" help="Show what would change, without changing anything"'
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail
-mise bootstrap
+dry=; [ "${usage_dry_run:-}" = true ] && dry=--dry-run
+mise bootstrap $dry
 if [ "$(uname)" = Darwin ]; then
-  mise bootstrap packages prune --manager brew
-  mise bootstrap packages prune --manager brew-cask
+  mise bootstrap packages prune --manager brew $dry
+  mise bootstrap packages prune --manager brew-cask $dry
   exit
 fi
 command -v pacman >/dev/null || exit 0  # NixOS: nixos-rebuild removes packages, not this task
@@ -31,15 +33,24 @@ extra=$(comm -12 <(pacman -Qqt | sort -u) <(comm -23 <(echo "$commented") <(echo
 [ -n "$extra" ] || { echo "pacman: nothing to prune"; exit 0; }
 echo "pacman: commented out in the config, installed, and needed by nothing else:"
 printf '  %s\n' $extra
+[ -z "$dry" ] || { echo "(dry run: nothing removed)"; exit 0; }
 read -rp "Remove them with pacman -Rns? [y/N] " answer
 if [ "$answer" = y ]; then sudo pacman -Rns $extra; fi
 '''
 
 [tasks.update]
 description = "Update everything: the Arch system (yay -Syu), mise itself, declared packages and apps, global tools"
+usage = 'flag "-n --dry-run" help="Show what would be updated, without updating anything"'
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail
+if [ "${usage_dry_run:-}" = true ]; then
+  # Arch: list pending updates without syncing the package database (checkupdates is in pacman-contrib)
+  if command -v checkupdates >/dev/null; then checkupdates || true; fi
+  if command -v yay >/dev/null; then yay -Qua || true; fi
+  mise bootstrap --upgrade --dry-run  # --dry-run would skip --self-update, so it's left out
+  exit
+fi
 # Arch only supports full-system upgrades, so do that first (yay covers AUR too)
 if command -v yay >/dev/null; then yay -Syu
 elif command -v pacman >/dev/null; then sudo pacman -Syu
