@@ -21,7 +21,7 @@ Three layers, picked with `-E`:
 ## Setup
 
 1. Package manager:
-   - macOS: [Homebrew](https://brew.sh)
+   - macOS: nothing. mise installs Homebrew formulae and casks itself, without `brew` (`xcode-select --install` covers the rare formula that builds from source). Sign in to the App Store for the `mas:` apps.
    - Arch: `yay`, for AUR packages
    - NixOS: enable flakes (`nix.settings.experimental-features = [ "nix-command" "flakes" ];`)
 2. mise and the repo (on NixOS, install mise from nixpkgs instead of the script):
@@ -56,6 +56,8 @@ curl -fsSL https://raw.githubusercontent.com/8carlosf/dotfiles/master/vim-minima
 
 ## Day to day
 
+- `mise run sync`: apply the saved layer, then remove brew formulae and casks that are no longer declared. It lists what it would remove and asks first; prune only removes casks mise installed itself.
+- `mise run brew-search <query>`: search Homebrew formulae and casks without brew; prints lines to paste into [mise.desktop.toml](mise.desktop.toml)
 - `mise bootstrap dotfiles status`: what is linked
 - New config: put it under `<app>/` keeping its path from `~`, and add a line to `[dotfiles]`
 - Global CLI tools (uv, difftastic, …) are in [mise/.config/mise/config.toml](mise/.config/mise/config.toml)
