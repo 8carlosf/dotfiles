@@ -8,13 +8,27 @@ dotfiles.root = "~/dotfiles"
 system_packages.prefer = ["pacman", "brew", "nix"]
 
 [tasks.sync]
-description = "Apply the saved layer, then remove brew formulae/casks no longer declared (asks first)"
-run = [
-  "mise bootstrap",
-  # prune is macOS-only here; it shows what it would remove and asks before removing
-  "[ \"$(uname)\" != Darwin ] || mise bootstrap packages prune --manager brew",
-  "[ \"$(uname)\" != Darwin ] || mise bootstrap packages prune --manager brew-cask",
-]
+description = "Apply the saved layer, then remove packages no longer declared (lists them and asks first)"
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+mise bootstrap
+if [ "$(uname)" = Darwin ]; then
+  mise bootstrap packages prune --manager brew
+  mise bootstrap packages prune --manager brew-cask
+  exit
+fi
+command -v pacman >/dev/null || exit 0  # NixOS: nixos-rebuild removes packages, not this task
+# explicitly installed, needed by no other package, and neither declared nor in pacman/keep
+declared=$(mise bootstrap packages status --json | jq -r '(.pacman.packages // [], .aur.packages // [])[] | select(.desired_state == "present") | .package')
+keep=$(sed 's/#.*//' "$MISE_PROJECT_ROOT/pacman/keep")
+extra=$(comm -23 <(pacman -Qqet | sort -u) <(printf '%s\n' $declared $keep | sort -u))
+[ -n "$extra" ] || { echo "pacman: nothing to prune"; exit 0; }
+echo "pacman: installed but not declared (declare them, or list them in pacman/keep, to keep them):"
+printf '  %s\n' $extra
+read -rp "Remove them with pacman -Rns? [y/N] " answer
+if [ "$answer" = y ]; then sudo pacman -Rns $extra; fi
+'''
 
 [tasks.brew-search]
 description = "Search Homebrew formulae and casks without brew; prints lines ready for mise.desktop.toml"

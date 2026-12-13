@@ -78,7 +78,10 @@ Notes:
 
 ## Day to day
 
-- `mise run sync`: apply the saved layer, then remove brew formulae and casks that are no longer declared. It lists what it would remove and asks first; prune only removes casks mise installed itself.
+- `mise run sync`: apply the saved layer, then remove packages that are no longer declared. It lists what it would remove and asks first.
+  - macOS: brew formulae, and casks mise installed itself
+  - Arch: packages you installed explicitly that nothing else needs (`pacman -Qqet`). The base system (kernel, firmware, bootloader, GNOME) isn't declared, so it's listed in [pacman/keep](pacman/keep); add anything else there that should stay
+  - NixOS: nothing; `nixos-rebuild` manages system packages
 - `mise run brew-search <query>`: search Homebrew formulae and casks without brew; prints lines to paste into [mise.desktop.toml](mise.desktop.toml)
 - `mise bootstrap dotfiles status`: what is linked
 - New config: put it under `<app>/` keeping its path from `~`, and add a line to `[dotfiles]`
