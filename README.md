@@ -59,17 +59,17 @@ curl -fsSL https://raw.githubusercontent.com/8carlosf/dotfiles/master/vim-minima
 Everything is `"latest"`, so updating means upgrading what's installed. One command does it all:
 
 ```bash
-mise bootstrap --self-update --upgrade
+mise run upgrade
 ```
 
-That updates mise itself, then upgrades the declared packages (brew formulae, casks, App Store apps, nix) and the global CLI tools. Or one part at a time:
+On Arch that first runs `yay -Syu` (or `sudo pacman -Syu` without yay): Arch only supports upgrading the whole system at once. Then `mise bootstrap --self-update --upgrade` updates mise itself, the declared packages (brew formulae, casks, App Store apps, nix) and the global CLI tools. Or one part at a time:
 
 | What | Command |
 |---|---|
 | mise | `mise self-update` |
 | CLI tools ([global config](mise/.config/mise/config.toml)) | `mise upgrade` |
 | Packages and apps | `mise bootstrap packages upgrade` (add `--dry-run` to preview) |
-| Arch system | `yay -Syu` first: Arch doesn't support upgrading only some packages |
+| Arch system | `yay -Syu` |
 
 Notes:
 

@@ -35,6 +35,18 @@ read -rp "Remove them with pacman -Rns? [y/N] " answer
 if [ "$answer" = y ]; then sudo pacman -Rns $extra; fi
 '''
 
+[tasks.upgrade]
+description = "Upgrade everything: the Arch system (yay -Syu), mise itself, declared packages and apps, global tools"
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+# Arch only supports full-system upgrades, so do that first (yay covers AUR too)
+if command -v yay >/dev/null; then yay -Syu
+elif command -v pacman >/dev/null; then sudo pacman -Syu
+fi
+mise bootstrap --self-update --upgrade
+'''
+
 [tasks.brew-search]
 description = "Search Homebrew formulae and casks without brew; prints lines ready for mise.desktop.toml"
 usage = 'arg "<query>" help="name or description to match (regex, case-insensitive)"'
