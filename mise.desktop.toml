@@ -53,6 +53,7 @@ texlive = { names = { pacman = "texlive-basic" } }
 "aur:anydesk-bin" = "latest"
 "brew-cask:antigravity" = "latest"
 "aur:antigravity" = "latest"
+"brew-cask:antigravity-cli" = "latest"
 "brew-cask:freecad" = "latest"
 "pacman:freecad" = "latest"
 "brew-cask:gimp" = "latest"
@@ -102,7 +103,7 @@ texlive = { names = { pacman = "texlive-basic" } }
 "brew-cask:rectangle" = "latest"
 "brew-cask:whatsapp" = "latest"
 "brew-cask:whisky" = "latest"
-"brew-cask:windsurf" = "latest"
+"brew-cask:devin-desktop" = "latest" # formerly Windsurf
 
 # --- Mac App Store (mas:<app id>), with Linux equivalents where they exist ---
 "mas:1352778147" = "latest" # Bitwarden
