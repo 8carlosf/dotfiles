@@ -47,10 +47,11 @@ Three layers, picked with `-E`:
 
 ## Servers without mise
 
-Same as the minimal layer:
+Same as the minimal layer. `.bash_profile` makes login shells (SSH) read `.bashrc`; it replaces any existing one, and once it exists bash no longer reads `~/.profile`:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/8carlosf/dotfiles/master/bash/.bashrc -o ~/.bashrc
+curl -fsSL https://raw.githubusercontent.com/8carlosf/dotfiles/master/bash/.bash_profile -o ~/.bash_profile
 curl -fsSL https://raw.githubusercontent.com/8carlosf/dotfiles/master/vim-minimal/.vimrc -o ~/.vimrc
 ```
 
