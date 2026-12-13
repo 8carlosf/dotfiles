@@ -78,9 +78,9 @@ Notes:
 
 ## Day to day
 
-- `mise run sync`: apply the saved layer, then remove packages that are no longer declared. It lists what it would remove and asks first.
-  - macOS: brew formulae, and casks mise installed itself
-  - Arch: packages you installed explicitly that nothing else needs (`pacman -Qqet`). The base system (kernel, firmware, bootloader, GNOME) isn't declared, so it's listed in [pacman/keep](pacman/keep); add anything else there that should stay
+- `mise run sync`: apply the saved layer, then remove what you took out of the config. It lists what it would remove and asks first, and never removes a package something else still needs. To uninstall something, comment its line out (or delete it):
+  - macOS: brew formulae no longer declared, and casks mise installed itself
+  - Arch: packages whose `pacman:`, `aur:` or unprefixed line is commented out (unprefixed lines use their `names.pacman` name)
   - NixOS: nothing; `nixos-rebuild` manages system packages
 - `mise run brew-search <query>`: search Homebrew formulae and casks without brew; prints lines to paste into [mise.desktop.toml](mise.desktop.toml)
 - `mise bootstrap dotfiles status`: what is linked

@@ -8,7 +8,7 @@ dotfiles.root = "~/dotfiles"
 system_packages.prefer = ["pacman", "brew", "nix"]
 
 [tasks.sync]
-description = "Apply the saved layer, then remove packages no longer declared (lists them and asks first)"
+description = "Apply the saved layer, then remove packages whose lines were removed or commented out (lists them and asks first)"
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail
@@ -19,12 +19,17 @@ if [ "$(uname)" = Darwin ]; then
   exit
 fi
 command -v pacman >/dev/null || exit 0  # NixOS: nixos-rebuild removes packages, not this task
-# explicitly installed, needed by no other package, and neither declared nor in pacman/keep
-declared=$(mise bootstrap packages status --json | jq -r '(.pacman.packages // [], .aur.packages // [])[] | select(.desired_state == "present") | .package')
-keep=$(sed 's/#.*//' "$MISE_PROJECT_ROOT/pacman/keep")
-extra=$(comm -23 <(pacman -Qqet | sort -u) <(printf '%s\n' $declared $keep | sort -u))
+# Arch: remove packages whose line is commented out (# "pacman:x" = …, # "aur:x" = …, or unprefixed
+# # x = …, using names.pacman when set), if installed, still undeclared, and needed by no other package
+commented=$(sed -nE 's/^#[[:space:]]*"?((pacman|aur):)?([A-Za-z0-9@._+-]+)"?[[:space:]]*=(.*)$/\3 \4/p' "$MISE_PROJECT_ROOT"/mise*.toml |
+  while read -r name rest; do
+    arch=$(sed -nE 's/.*pacman[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' <<<"$rest")
+    echo "${arch:-$name}"
+  done | sort -u)
+declared=$(mise bootstrap packages status --json | jq -r '(.pacman.packages // [], .aur.packages // [])[] | select(.desired_state == "present") | .package' | sort -u)
+extra=$(comm -12 <(pacman -Qqt | sort -u) <(comm -23 <(echo "$commented") <(echo "$declared")))
 [ -n "$extra" ] || { echo "pacman: nothing to prune"; exit 0; }
-echo "pacman: installed but not declared (declare them, or list them in pacman/keep, to keep them):"
+echo "pacman: commented out in the config, installed, and needed by nothing else:"
 printf '  %s\n' $extra
 read -rp "Remove them with pacman -Rns? [y/N] " answer
 if [ "$answer" = y ]; then sudo pacman -Rns $extra; fi
