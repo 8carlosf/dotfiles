@@ -35,7 +35,6 @@ antigen bundle zsh-users/zsh-syntax-highlighting
 
 # OS specific plugins
 if [[ $OSTYPE == darwin* ]]; then
-    antigen bundle brew
     antigen bundle macos
 elif [[ $OSTYPE == linux* ]]; then
     antigen bundle archlinux

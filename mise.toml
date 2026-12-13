@@ -1,0 +1,33 @@
+# Shared settings. Pick a layer with -E (remember it per machine with --save-env):
+#   mise -E minimal bootstrap            bash + plugin-free vim (servers)
+#   mise -E terminal bootstrap           zsh, full vim, git, CLI packages (NixOS)
+#   mise -E terminal,desktop bootstrap   + apps, App Store, ghostty, macOS settings (macOS, Arch)
+[settings]
+dotfiles.root = "~/dotfiles"
+# unprefixed packages: pacman on Arch, brew on macOS, nix on NixOS
+system_packages.prefer = ["pacman", "brew", "nix"]
+
+[tasks.sync]
+description = "Apply the saved layer, then remove brew formulae/casks no longer declared (asks first)"
+run = [
+  "mise bootstrap",
+  # prune is macOS-only here; it shows what it would remove and asks before removing
+  "[ \"$(uname)\" != Darwin ] || mise bootstrap packages prune --manager brew",
+  "[ \"$(uname)\" != Darwin ] || mise bootstrap packages prune --manager brew-cask",
+]
+
+[tasks.brew-search]
+description = "Search Homebrew formulae and casks without brew; prints lines ready for mise.desktop.toml"
+usage = 'arg "<query>" help="name or description to match (regex, case-insensitive)"'
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/brew-search"; mkdir -p "$cache"
+for kind in formula cask; do
+  f="$cache/$kind.json"
+  # refresh the catalogue once a day
+  [ -n "$(find "$f" -mtime -1 2>/dev/null)" ] || curl -fsSL "https://formulae.brew.sh/api/$kind.json" -o "$f"
+done
+jq -r --arg q "$usage_query" '.[] | select((.name + " " + (.desc // "")) | test($q; "i")) | "\"brew:\(.name)\" = \"latest\"  # \(.desc // "")"' "$cache/formula.json"
+jq -r --arg q "$usage_query" '.[] | select((.token + " " + (.desc // "")) | test($q; "i")) | "\"brew-cask:\(.token)\" = \"latest\"  # \(.desc // "")"' "$cache/cask.json"
+'''

@@ -1,0 +1,18 @@
+# Terminal layer: `mise -E terminal bootstrap` (add `,desktop` on macOS and Arch)
+[dotfiles]
+"~/.bashrc" = "bash/.bashrc"
+"~/.bash_profile" = "bash/.bash_profile"
+"~/.zshrc" = "zsh/.zshrc"
+"~/.p10k.zsh" = "zsh/.p10k.zsh"
+"~/.antigenrc" = "zsh/.antigenrc"
+"~/.vimrc" = "vim/.vimrc"
+"~/.vim" = "vim/.vim" # whole folder, like stow; plugged/ is gitignored
+"~/.gitconfig" = "git/.gitconfig"
+
+[bootstrap.packages]
+git = "latest"
+vim = "latest"
+zsh = { os = "linux" } # macOS ships zsh
+htop = "latest"
+wget = "latest"
+ripgrep = "latest" # rg, also vim's :grep

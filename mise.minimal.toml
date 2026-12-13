@@ -1,0 +1,5 @@
+# Minimal layer: `mise -E minimal bootstrap`. Dotfiles only, installs nothing.
+[dotfiles]
+"~/.bashrc" = "bash/.bashrc"
+"~/.bash_profile" = "bash/.bash_profile"
+"~/.vimrc" = "vim-minimal/.vimrc"

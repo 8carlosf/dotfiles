@@ -6,63 +6,81 @@
 └──────────────────────┘
 ```
 
-## Structure
+Dotfiles for macOS, Arch (GNOME) and NixOS, set up with [mise bootstrap](https://mise.jdx.dev/bootstrap.html):
 
-You should keep this repo in the root of your home directory `~/dotfiles`.
+Three layers, picked with `-E`:
 
-Each folder, for example `xorg/` represents a group of related configs (I like to sort them by app, but you can group them by computer, distro, etc).
+| Layer | Command | What | For |
+|---|---|---|---|
+| [minimal](mise.minimal.toml) | `mise -E minimal bootstrap` | bash, plugin-free vim ([vim-minimal](vim-minimal/.vimrc)); installs nothing | servers |
+| [terminal](mise.terminal.toml) | `mise -E terminal bootstrap` | zsh, full vim, git, bash, CLI packages | NixOS |
+| [desktop](mise.desktop.toml) | `mise -E terminal,desktop bootstrap` | + apps, App Store, ghostty, mpv, `/etc/pacman.conf`, macOS settings, global CLI tools | macOS, Arch |
 
-Inside the group files should keep the original directory tree and filenames.
+[mise.toml](mise.toml) only holds shared settings. Moving a machine up a layer (minimal → terminal) swaps `~/.vimrc` to the full one.
 
-You will need [GNU Stow](http://www.gnu.org/software/stow/) to manage your configs (Archlinux: `community/stow`).
+## Setup
 
-## Importing new configs
+1. Package manager:
+   - macOS: nothing. mise installs Homebrew formulae and casks itself, without `brew` (`xcode-select --install` covers the rare formula that builds from source). Sign in to the App Store for the `mas:` apps.
+   - Arch: `yay`, for AUR packages
+   - NixOS: enable flakes (`nix.settings.experimental-features = [ "nix-command" "flakes" ];`)
+2. mise and the repo (on NixOS, install mise from nixpkgs instead of the script):
 
-If there is no group for the new config, you should create a new folder.
+   ```bash
+   curl https://mise.run | sh
+   git clone --recursive https://github.com/8carlosf/dotfiles ~/dotfiles
+   cd ~/dotfiles && ~/.local/bin/mise trust
+   ```
 
-Paste the config in is folder.
+3. Preview, then apply, saving the layer so later runs are just `mise bootstrap`:
 
-Examples: 
+   ```bash
+   mise -E terminal,desktop bootstrap plan
+   mise -E terminal,desktop bootstrap --save-env
+   ```
+
+   The saved layer lives in `~/.config/mise/miserc.local.toml`, per machine. Existing files at a dotfile target make it stop: move them away, or pass `--force-dotfiles` to replace them (no backup is kept).
+
+4. NixOS: mise doesn't change the login shell there. Set it in `configuration.nix`:
+   `programs.zsh.enable = true;` and `users.users.<you>.shell = pkgs.zsh;`
+5. Optional, macOS defaults: `bash scripts/.macos`
+
+## Servers without mise
+
+Same as the minimal layer:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/8carlosf/dotfiles/master/bash/.bashrc -o ~/.bashrc
+curl -fsSL https://raw.githubusercontent.com/8carlosf/dotfiles/master/vim-minimal/.vimrc -o ~/.vimrc
 ```
-[~/dotfiles]$ cp -r --parents /etc/pacman.conf pacman/
 
-[~]$ cp -r --parents .config/ncmpcpp/ dotfiles/ncmpcpp/
+## Updating
+
+Everything is `"latest"`, so updating means upgrading what's installed. One command does it all:
+
+```bash
+mise bootstrap --self-update --upgrade
 ```
 
-If you don't know the meaning of the above command check `man cp`.
+That updates mise itself, then upgrades the declared packages (brew formulae, casks, App Store apps, nix) and the global CLI tools. Or one part at a time:
 
-## Managing
+| What | Command |
+|---|---|
+| mise | `mise self-update` |
+| CLI tools ([global config](mise/.config/mise/config.toml)) | `mise upgrade` |
+| Packages and apps | `mise bootstrap packages upgrade` (add `--dry-run` to preview) |
+| Arch system | `yay -Syu` first: Arch doesn't support upgrading only some packages |
 
-I recommend using Stow to farm the symlinks (read `man stow`).
+Notes:
 
-By default the `stow` command will create symlinks for files in the parent directory of where you execute the command. So, assuming this repo is located at `~/dotfiles` and all the following commands are executed in that directory (otherwise you should checkout the flags `-d` and `-t` using `man stow`).
+- Apps that update themselves (most casks: Ghostty, Chrome, VSCodium, …) are left to do so; mise only replaces one when it's older than the cask and not running.
+- **3-day delay:** mise itself and the CLI tools only move to releases at least 3 days old (`minimum_release_age` in the global config), so a compromised release has time to be caught. Override once with `mise upgrade --minimum-release-age 0s`. There's no such delay for brew, casks, the App Store, pacman, AUR or nix: they always install the version their catalogue currently lists.
 
-Suppose you want to install **vim** and **bash**, you simply do:
+## Day to day
 
-`stow -v vim bash`
-
-and this will create all symlinks, otherwise stow will tell you why it couldn't create them (normally you have to delete some files that are in the place were the symlinks should go).
-
-
-To install a config that doesn't reside in the `~`, for example the **pacman** config, you do:
-
-`stow -vt / pacman`
-
-Or if you want to install a config in `/root`, you do:
-
-`stow -vt /root vim`
-
-If you want to switch configs (for examples, if you have 2 vim configs, named **vim-min**, and **vim**):
-
-`stow -vD vim-min`
-
-`stow -v vim`
-
-To finish, if you added a file to group and want to upgrade the symlinks without manually removing the instalation with `-D` and then installing again, you can use:
-
-`stow -vR vim`
-
-
-
-Please report any issues and suggestions. Thank you
-
+- `mise run sync`: apply the saved layer, then remove brew formulae and casks that are no longer declared. It lists what it would remove and asks first; prune only removes casks mise installed itself.
+- `mise run brew-search <query>`: search Homebrew formulae and casks without brew; prints lines to paste into [mise.desktop.toml](mise.desktop.toml)
+- `mise bootstrap dotfiles status`: what is linked
+- New config: put it under `<app>/` keeping its path from `~`, and add a line to `[dotfiles]`
+- Global CLI tools (uv, difftastic, …) are in [mise/.config/mise/config.toml](mise/.config/mise/config.toml)
+- The wallpaper used everywhere is in [wallpaper/](wallpaper/)

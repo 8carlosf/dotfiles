@@ -2,7 +2,7 @@
 call plug#begin('~/.vim/plugged')
 
 Plug 'ervandew/supertab'
-Plug 'nanotech/jellybeans.vim'
+Plug 'nordtheme/vim', { 'as': 'nord' }
 "Plug 'morhetz/gruvbox'
 Plug 'vim-airline/vim-airline'
 Plug 'vim-airline/vim-airline-themes'
@@ -11,7 +11,6 @@ Plug 'vim-airline/vim-airline-themes'
 "Plug 'bling/vim-bufferline'
 "Plug 'scrooloose/syntastic'
 Plug 'scrooloose/nerdtree', { 'on': 'NERDTreeToggle' }
-Plug 'rking/ag.vim' " community/the_silver_searcher
 Plug 'junegunn/vim-easy-align'
 " Plug 'PotatoesMaster/i3-vim-syntax'
 " Plug 'kchmck/vim-coffee-script'
@@ -60,7 +59,7 @@ set foldlevel=100 " Don't autofold anything (but I can still fold manually)
 set t_Co=256
 
 set background=dark
-colorscheme jellybeans
+colorscheme nord
 "colorscheme gruvbox
 
 let mapleader=","
@@ -82,7 +81,7 @@ vmap <Leader>c gc
 " autocmd FileType python set equalprg=autopep8\ -
 
 " vim-airline
-let g:airline_theme='jellybeans'
+let g:airline_theme='nord'
 set laststatus=2
 set ttimeoutlen=50
 "let g:airline#extensions#tabline#enabled = 1
@@ -113,6 +112,11 @@ map <Leader>n :NERDTreeToggle<CR>
 xmap ga <Plug>(EasyAlign)
 " Start interactive EasyAlign for a motion/text object (e.g. gaip)
 nmap ga <Plug>(EasyAlign)
+
+" :grep uses ripgrep when available (:grep foo, then :copen)
+if executable('rg')
+    set grepprg=rg\ --vimgrep\ --smart-case grepformat=%f:%l:%c:%m
+endif
 
 command! W  w
 command! Q  q
