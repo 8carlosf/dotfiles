@@ -70,6 +70,8 @@ texlive = { names = { pacman = "texlive-basic" } }
 "aur:opencode-desktop-bin" = "latest"
 "brew-cask:openscad" = "latest"
 "pacman:openscad" = "latest"
+"brew-cask:plezy" = "latest"
+"pacman:plezy" = "latest"
 "brew-cask:podman-desktop" = "latest"
 "pacman:podman-desktop" = "latest"
 "brew-cask:signal" = "latest"
