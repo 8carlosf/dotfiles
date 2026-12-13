@@ -6,6 +6,7 @@
 "~/.config/ghostty" = "ghostty/.config/ghostty"
 "~/.config/mpv" = "mpv/.config/mpv"
 "~/.config/mise/config.toml" = "mise/.config/mise/config.toml"
+"~/Applications/mpvc.app" = { source = "apps/Applications/mpvc.app", variants = [{ os = "macos" }] }
 
 # Root-owned files, written with sudo
 [bootstrap.files."/etc/pacman.conf"]
@@ -122,10 +123,6 @@ NSGlobalDomain = { NSWindowShouldDragOnGesture = true }
 
 [bootstrap.user]
 login_shell = "zsh"
-
-[bootstrap.hooks]
-# mpvc.app wrapper, macOS only
-post-dotfiles = "[ \"$(uname)\" = Darwin ] && cp -R apps/Applications/mpvc.app ~/Applications/ || true"
 
 [tasks.bootstrap]
 description = "Run last by `mise bootstrap`: uv-managed default python/python3 in ~/.local/bin"
