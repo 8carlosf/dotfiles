@@ -54,6 +54,28 @@ curl -fsSL https://raw.githubusercontent.com/8carlosf/dotfiles/master/bash/.bash
 curl -fsSL https://raw.githubusercontent.com/8carlosf/dotfiles/master/vim-minimal/.vimrc -o ~/.vimrc
 ```
 
+## Updating
+
+Everything is `"latest"`, so updating means upgrading what's installed. One command does it all:
+
+```bash
+mise bootstrap --self-update --upgrade
+```
+
+That updates mise itself, then upgrades the declared packages (brew formulae, casks, App Store apps, nix) and the global CLI tools. Or one part at a time:
+
+| What | Command |
+|---|---|
+| mise | `mise self-update` |
+| CLI tools ([global config](mise/.config/mise/config.toml)) | `mise upgrade` |
+| Packages and apps | `mise bootstrap packages upgrade` (add `--dry-run` to preview) |
+| Arch system | `yay -Syu` first: Arch doesn't support upgrading only some packages |
+
+Notes:
+
+- Apps that update themselves (most casks: Ghostty, Chrome, VSCodium, …) are left to do so; mise only replaces one when it's older than the cask and not running.
+- **3-day delay:** mise itself and the CLI tools only move to releases at least 3 days old (`minimum_release_age` in the global config), so a compromised release has time to be caught. Override once with `mise upgrade --minimum-release-age 0s`. There's no such delay for brew, casks, the App Store, pacman, AUR or nix: they always install the version their catalogue currently lists.
+
 ## Day to day
 
 - `mise run sync`: apply the saved layer, then remove brew formulae and casks that are no longer declared. It lists what it would remove and asks first; prune only removes casks mise installed itself.

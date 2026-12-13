@@ -1,4 +1,8 @@
-# Global CLI tools, same on macOS and Linux (system packages and apps are in ~/dotfiles/mise.toml)
+# Global CLI tools, same on macOS and Linux (system packages and apps are in ~/dotfiles/mise.desktop.toml)
+[settings]
+# security: only install/upgrade to tool releases (and mise itself) at least 3 days old
+minimum_release_age = "3d"
+
 [tools]
 bitwarden = "latest" # bw CLI
 age = "latest"
