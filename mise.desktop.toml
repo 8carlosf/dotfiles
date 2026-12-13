@@ -125,6 +125,10 @@ NSGlobalDomain = { NSWindowShouldDragOnGesture = true }
 login_shell = "zsh"
 
 [tasks.bootstrap]
-description = "Run last by `mise bootstrap`: uv-managed default python/python3 in ~/.local/bin"
+description = "Run last by `mise bootstrap`: uv-managed default python/python3 (newest security-only release) in ~/.local/bin"
 hide = true  # internal: mise bootstrap runs it
-run = "uv python install --default"
+# newest Python that only gets security fixes (latest -2); offline: uv's newest
+run = '''
+v=$(curl -fsSL https://peps.python.org/api/release-cycle.json | jq -r '[to_entries[] | select(.value.status == "security")] | sort_by(.key | split(".") | map(tonumber)) | last.key // empty') || true
+uv python install --default $v
+'''
