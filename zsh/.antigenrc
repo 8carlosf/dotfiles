@@ -20,7 +20,6 @@ antigen bundles <<EOBUNDLES
     pre-commit
 
     podman
-    docker
     kubectl
     ssh-agent
 
@@ -35,11 +34,10 @@ antigen bundle zsh-users/zsh-autosuggestions
 antigen bundle zsh-users/zsh-syntax-highlighting
 
 # OS specific plugins
-if [[ $CURRENT_OS == 'OS X' ]]; then
+if [[ $OSTYPE == darwin* ]]; then
     antigen bundle brew
-    antigen bundle brew-cask
     antigen bundle macos
-elif [[ $CURRENT_OS == 'Linux' ]]; then
+elif [[ $OSTYPE == linux* ]]; then
     antigen bundle archlinux
 fi
 
