@@ -35,8 +35,8 @@ read -rp "Remove them with pacman -Rns? [y/N] " answer
 if [ "$answer" = y ]; then sudo pacman -Rns $extra; fi
 '''
 
-[tasks.upgrade]
-description = "Upgrade everything: the Arch system (yay -Syu), mise itself, declared packages and apps, global tools"
+[tasks.update]
+description = "Update everything: the Arch system (yay -Syu), mise itself, declared packages and apps, global tools"
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail
