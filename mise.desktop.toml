@@ -126,4 +126,5 @@ login_shell = "zsh"
 
 [tasks.bootstrap]
 description = "Run last by `mise bootstrap`: uv-managed default python/python3 in ~/.local/bin"
+hide = true  # internal: mise bootstrap runs it
 run = "uv python install --default"

@@ -7,6 +7,11 @@ dotfiles.root = "~/dotfiles"
 # unprefixed packages: pacman on Arch, brew on macOS, nix on NixOS
 system_packages.prefer = ["pacman", "brew", "nix"]
 
+[tasks.help]
+description = "List these tasks (`mise run <task> --help` shows a task's flags)"
+run = "mise tasks ls"
+quiet = true  # skip the "[help] $ mise tasks ls" line
+
 [tasks.sync]
 description = "Apply the saved layer, then remove packages whose lines were removed or commented out (lists them and asks first)"
 usage = 'flag "-n --dry-run" help="Show what would change, without changing anything"'

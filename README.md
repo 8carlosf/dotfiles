@@ -81,6 +81,7 @@ Notes:
 
 ## Day to day
 
+- `mise run help`: list these tasks with their descriptions
 - `mise run sync`: apply the saved layer, then remove what you took out of the config. It lists what it would remove and asks first (`--dry-run` / `-n` only lists), and never removes a package something else still needs. To uninstall something, comment its line out (or delete it):
   - macOS: brew formulae no longer declared, and casks mise installed itself
   - Arch: packages whose `pacman:`, `aur:` or unprefixed line is commented out (unprefixed lines use their `names.pacman` name)
