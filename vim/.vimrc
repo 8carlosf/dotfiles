@@ -14,14 +14,16 @@ Plug 'scrooloose/nerdtree', { 'on': 'NERDTreeToggle' }
 Plug 'rking/ag.vim' " community/the_silver_searcher
 Plug 'junegunn/vim-easy-align'
 " Plug 'PotatoesMaster/i3-vim-syntax'
-Plug 'kchmck/vim-coffee-script'
+" Plug 'kchmck/vim-coffee-script'
 Plug 'fatih/vim-go'
 Plug 'airblade/vim-gitgutter'
 Plug 'tpope/vim-fugitive'
 Plug 'tpope/vim-commentary'
 Plug 'tpope/vim-repeat'
 " Plug 'tell-k/vim-autopep8'
-
+Plug 'othree/html5.vim'
+Plug 'pangloss/vim-javascript'
+Plug 'evanleck/vim-svelte', { 'branch': 'main' }
 call plug#end()
 
 
