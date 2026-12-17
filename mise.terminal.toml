@@ -11,7 +11,7 @@
 
 [bootstrap.packages]
 git = "latest"
-vim = "latest"
+vim = { os = "linux" } # macOS: the macvim-app cask (desktop layer) links vim, vi, vimdiff, view
 zsh = { os = "linux" } # macOS ships zsh
 htop = "latest"
 wget = "latest"
